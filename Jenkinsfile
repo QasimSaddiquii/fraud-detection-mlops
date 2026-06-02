@@ -14,9 +14,8 @@ pipeline {
             steps {
                 sh '''
                     python3 -m venv venv
-                    . venv/bin/activate
-                    pip install --upgrade pip
-                    pip install -r requirements.txt
+                    ./venv/bin/pip install --upgrade pip
+                    ./venv/bin/pip install -r requirements.txt
                 '''
             }
         }
@@ -25,13 +24,14 @@ pipeline {
             steps {
                 withCredentials([file(credentialsId: 'kaggle-json', variable: 'KAGGLE_JSON')]) {
                     sh '''
-                        mkdir -p ~/.kaggle
-                        cp $KAGGLE_JSON ~/.kaggle/kaggle.json
-                        chmod 600 ~/.kaggle/kaggle.json
+                        mkdir -p /root/.kaggle
+                        cp $KAGGLE_JSON /root/.kaggle/kaggle.json
+                        chmod 600 /root/.kaggle/kaggle.json
                         mkdir -p data
+                        
                         if [ ! -f data/creditcard.csv ]; then
-                            pip install kaggle --quiet
-                            kaggle datasets download -d mlg-ulb/creditcardfraud -p data/ --unzip
+                            ./venv/bin/pip install kaggle --quiet
+                            ./venv/bin/kaggle datasets download -d mlg-ulb/creditcardfraud -p data/ --unzip
                         fi
                     '''
                 }
@@ -41,8 +41,7 @@ pipeline {
         stage('Train Model') {
             steps {
                 sh '''
-                    . venv/bin/activate
-                    python src/train.py
+                    ./venv/bin/python src/train.py
                 '''
             }
         }
@@ -50,8 +49,7 @@ pipeline {
         stage('Test API') {
             steps {
                 sh '''
-                    . venv/bin/activate
-                    pytest tests/ -v --tb=short
+                    ./venv/bin/pytest tests/ -v --tb=short
                 '''
             }
         }
@@ -107,3 +105,4 @@ pipeline {
         }
     }
 }
+                    
